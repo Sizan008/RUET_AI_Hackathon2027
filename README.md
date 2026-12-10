@@ -59,3 +59,11 @@ rule compilation, compilation-failure handling and transaction decisions.
 Phase 4 verifies public deployment and the end-to-end eight-second limit.
 
 AI coding assistant: OpenAI Codex.
+
+### Send an event in Swagger UI
+
+Open http://127.0.0.1:8000/docs, expand **POST /decide**, then click
+**Try it out**. In **Request body**, choose **1. Start a session** from
+the examples dropdown and click **Execute**. Expect HTTP 200 with an ACK.
+Select **2. End the same session** and execute again. To try edited events
+as a fresh night, choose a new session_id and use it in both requests.

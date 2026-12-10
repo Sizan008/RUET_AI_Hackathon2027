@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from .api_docs import DECIDE_REQUEST
 from .ordering import SessionStore
 from .validation import EventError, parse_event
 
@@ -21,7 +22,7 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/decide")
+    @app.post("/decide", openapi_extra={"requestBody": DECIDE_REQUEST})
     async def decide(request: Request) -> JSONResponse:
         try:
             event = parse_event(await request.body())
