@@ -20,6 +20,7 @@ class Ollama:
     async def condition(self, text):
         catalog = {f"f.{key}": asdict(spec) for key, spec in FEATURES.items()}
         glossary = {
+            "event.amount": "amount of this payment in whole Taka",
             "since": "whole minutes since latest matching event",
             "latest": "latest matching event's field, even if missing",
             "big": "amount >= 10000", "small": "amount <= 100",
@@ -67,8 +68,14 @@ class Compiler:
             tree = parse_condition(words, literals)
         except Unsupported:
             tree = await self.model.condition(text)
-        if not valid(tree):
-            raise CompilationFailed("invalid condition")
+            if not valid(tree):
+                raise CompilationFailed("invalid model condition")
+            for comparison in leaves(tree):
+                if comparison["fact"] == "txn.amount":
+                    comparison["fact"] = "event.amount"
+        else:
+            if not valid(tree):
+                raise CompilationFailed("invalid parsed condition")
         values = []
         for comparison in leaves(tree):
             value = comparison["value"]
