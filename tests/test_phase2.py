@@ -120,7 +120,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             self.error(await self.post({**transfer, **fields}), 400, code)
         self.assertEqual(self.history(), [1])
         first = await self.post(transfer)
-        self.error(first, 501, "MONEY_ENGINE_PENDING")
+        self.assertEqual((first.status_code, first.json()["balance_after"]), (200, 995))
         await self.post(event(3, "RULES_UPDATE", rules={**RULES, "version": "v2"}))
         await self.post(event(4, "SESSION_END"))
         replay = await self.post({**transfer, "ignored": 99})
@@ -145,5 +145,5 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             if seq >= 7:
                 fields.update(account_id="A", amount=10)
             response = await self.post(event(seq, kind, customer=CUSTOMER, **fields))
-            self.assertEqual(response.status_code, 501 if seq >= 7 else 200)
+            self.assertEqual(response.status_code, 200)
         self.assertEqual(self.history(), list(range(1, 12)))
