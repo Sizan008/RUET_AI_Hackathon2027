@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 
 from .features import Facts
@@ -42,9 +43,11 @@ class Ledger:
         else:
             resolver = Facts(event, history, balance, self.fraud_payees)
             decision, reasons, matched, freeze, facts = evaluate(rules, default, resolver)
-            why = "Matched " + ", ".join(matched) + "." if matched else "Applied the ruleset default."
-            if matched and facts:
-                why += " Observed " + ", ".join(f"{key}={value!r}" for key, value in facts.items()) + "."
+            label = ", ".join(matched) if matched else "the ruleset default"
+            why = f"{decision} by {label} ({', '.join(reasons)})"
+            if facts:
+                why += "; facts: " + ", ".join(f"{key}={json.dumps(value)}" for key, value in facts.items())
+            why += "."
             hour = event["ts"][:13]
             destination = None
             if event.get("rail") == "INTERNAL":

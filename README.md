@@ -48,15 +48,17 @@ A 400 leaves the slot available for correction. A changed known payload
 returns 409 PAYLOAD_MISMATCH. A delivery for a skipped slot returns 409
 STALE_SEQ. An exact duplicate after session end still receives its reply.
 
-### Phase boundary
+### Money decisions
 
-Non-money events receive ACK. Phase 2 validates, orders and records all six
-money event types, but the money processor currently returns the development
-response HTTP 501 MONEY_ENGINE_PENDING. This response consumes the valid slot
-and is replayed for duplicates. The competition requires a graded 200 money
-decision in the finished service. Phase 3 supplies ledger effects, features,
-rule compilation, compilation-failure handling and transaction decisions.
-Phase 4 verifies public deployment and the end-to-end eight-second limit.
+Non-money events receive ACK. The six money event types return HTTP 200 with
+a graded decision, reason codes, matched rules, actions, `balance_after`,
+the facts the live rules read and an explanation, for example
+`HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, ...`.
+
+`tests/test_night0.py` replays the organizer's Night 0 sample
+(`tests/fixtures/night_0.json`), including its out-of-order wave and a
+duplicate of every delivery, and compares each status and body. The
+explanation is excluded from that comparison because it is not scored.
 
 AI coding assistant: OpenAI Codex.
 
