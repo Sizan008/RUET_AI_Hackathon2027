@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+from .compiler import CompilationFailed, Compiler
+from .ledger import Ledger
 from .validation import EventError
 
 
@@ -7,12 +9,14 @@ from .validation import EventError
 class NightState:
     accounts: dict
     rules: dict
+    ledger: Ledger
+    compiled: list = field(default_factory=list)
     history: list = field(default_factory=list)
     ended: bool = False
 
     @classmethod
     def from_config(cls, config: dict):
-        return cls({a["account_id"]: a for a in config["accounts"]}, config["rules"])
+        return cls({a["account_id"]: a for a in config["accounts"]}, config["rules"], Ledger(config))
 
     def check_accounts(self, event: dict) -> None:
         if "amount" not in event:
@@ -30,16 +34,29 @@ class NightState:
                 raise EventError("INVALID_FIELD")
 
 
-def process_event(state: NightState, event: dict) -> tuple[int, dict]:
-    """Called exactly once per admitted sequence, in event order."""
-    if state.ended or (state.history and event["ts"] <= state.history[-1]["ts"]):
-        raise EventError("INVALID_FIELD")
-    if event["type"] == "RULES_UPDATE":
-        state.rules = event["rules"]
-    if event["type"] == "SESSION_END":
-        state.ended = True
-    state.history.append(event)
-    if "amount" in event:
-        # The Phase 3 ledger will supply the graded money response here.
-        return 501, {"error": "MONEY_ENGINE_PENDING"}
-    return 200, {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+class EventProcessor:
+    def __init__(self, compiler=None):
+        self.compiler = compiler or Compiler()
+
+    async def __call__(self, state, event, remaining):
+        if state.ended or (state.history and event["ts"] <= state.history[-1]["ts"]):
+            raise EventError("INVALID_FIELD")
+        status = 200
+        body = {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+        kind = event["type"]
+        if kind in ("SESSION_START", "RULES_UPDATE"):
+            raw = event["config"]["rules"] if kind == "SESSION_START" else event["rules"]
+            try:
+                compiled = await self.compiler.ruleset(raw, remaining)
+            except CompilationFailed:
+                status, body = 422, {"error": "COMPILATION_FAILED"}
+            else:
+                state.compiled, state.rules = compiled, raw
+        elif kind == "ANALYST_VERDICT":
+            state.ledger.settle(event["ref_seq"], event["verdict"])
+        elif kind == "SESSION_END":
+            state.ended = True
+        elif "amount" in event:
+            body = state.ledger.transact(event, state.history, state.compiled, state.rules["default"])
+        state.history.append(event)
+        return status, body

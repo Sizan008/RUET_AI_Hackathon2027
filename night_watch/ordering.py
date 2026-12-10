@@ -1,13 +1,13 @@
 """Single event-loop ownership: queue mutations never span an await."""
 import asyncio
 from dataclasses import dataclass
-from typing import Callable
+from typing import Awaitable, Callable
 
-from .processor import NightState, process_event
+from .processor import NightState, EventProcessor
 from .validation import EventError
 
 Reply = tuple[int, dict]
-Processor = Callable[[NightState, dict], Reply]
+Processor = Callable[[NightState, dict, float], Awaitable[Reply]]
 
 
 @dataclass
@@ -21,6 +21,7 @@ class SessionQueue:
     def __init__(self, config: dict, processor: Processor):
         self.state = NightState.from_config(config)
         self.processor = processor
+        self.worker = None
         self.next_seq = 1
         self.gap_seconds = config["gap_timeout_ms"] / 1000
         self.pending: dict[int, Pending] = {}
@@ -43,7 +44,7 @@ class SessionQueue:
             loop = asyncio.get_running_loop()
             slot = Pending(event, loop.create_future(), loop.time())
             self.pending[seq] = slot
-            self.drain()
+            self.schedule()
         # A disconnected caller must not cancel other copies of its request.
         return await asyncio.shield(slot.result)
 
@@ -52,35 +53,46 @@ class SessionQueue:
         if original != event:
             raise EventError("PAYLOAD_MISMATCH", 409)
 
-    def drain(self) -> None:
+    def schedule(self) -> None:
+        if self.worker is None or self.worker.done():
+            self.worker = asyncio.create_task(self.drain())
+
+    async def drain(self) -> None:
         if self.timer is not None:
             self.timer.cancel()
             self.timer = None
         loop = asyncio.get_running_loop()
         while self.pending:
-            slot = self.pending.pop(self.next_seq, None)
+            slot = self.pending.get(self.next_seq)
             if slot is None:
                 # Every buffered higher slot is evidence of the current gap.
                 # Its waiting time carries forward across multiple missing slots.
                 deadline = min(p.arrived for p in self.pending.values()) + self.gap_seconds
                 if loop.time() < deadline:
-                    self.timer = loop.call_at(deadline, self.drain)
+                    self.timer = loop.call_at(deadline, self.schedule)
                     return
                 self.next_seq = min(self.pending)
                 continue
             try:
-                reply = self.processor(self.state, slot.event)
+                remaining = slot.arrived + 7.5 - loop.time()
+                reply = await self.processor(self.state, slot.event, remaining)
             except EventError as exc:
+                del self.pending[self.next_seq]
                 slot.result.set_result((exc.status, {"error": exc.code}))
                 continue  # A corrected event may still take this slot.
+            except Exception as exc:
+                del self.pending[self.next_seq]
+                slot.result.set_exception(exc)
+                continue
+            del self.pending[self.next_seq]
             self.completed[self.next_seq] = (slot.event, reply)
             self.next_seq += 1
             slot.result.set_result(reply)
 
 
 class SessionStore:
-    def __init__(self, processor: Processor = process_event):
-        self.processor = processor
+    def __init__(self, processor: Processor | None = None):
+        self.processor = processor or EventProcessor()
         self.sessions: dict[str, SessionQueue] = {}
 
     async def submit(self, event: dict) -> Reply:
