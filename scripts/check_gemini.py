@@ -1,4 +1,4 @@
-"""Run one actual Ollama fallback through the production compiler on this PC."""
+"""Run one actual Gemini fallback through the production compiler on this PC."""
 import asyncio
 import sys
 from pathlib import Path
@@ -28,8 +28,8 @@ async def check():
     began = monotonic()
     try:
         rules = await compiler.ruleset({"rules":[{"id":"probe","enabled":True,"priority":1,"text":text}]}, 7.5)
-    except CompilationFailed:
-        raise SystemExit("FAIL: fallback unavailable, invalid or timed out. Check Ollama, model tag and deadline.") from None
+    except CompilationFailed as exc:
+        raise SystemExit(f"FAIL: {exc}. Check key, model access, quota and deadline.") from None
     tree = rules[0]["when"]
     print(f"Fallback took {monotonic()-began:.3f}s. Condition: {tree}")
     if set(references(tree)) != {"event.amount"} or any(

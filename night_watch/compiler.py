@@ -16,7 +16,15 @@ class CompilationFailed(Exception):
     pass
 
 
-class Ollama:
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.5-flash,gemini-flash-lite-latest"
+
+
+class Gemini:
+    def __init__(self, transport=None):
+        self.transport = transport
+
+
     async def condition(self, text):
         catalog = {f"f.{key}": asdict(spec) for key, spec in FEATURES.items()}
         glossary = {
@@ -42,20 +50,47 @@ class Ollama:
                           "event_fields": sorted("event."+p for p in EVENT_PATHS), "features": catalog},
                          separators=(",", ":"))
         )
-        url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-        async with httpx.AsyncClient(timeout=None, trust_env=False) as client:
-            response = await client.post(url + "/api/chat", json={
-                "model": os.getenv("LLM_MODEL", "qwen2.5:3b"), "stream": False,
-                "format": "json", "options": {"temperature": 0, "num_ctx": 8192},
-                "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": text}],
-            })
-            response.raise_for_status()
-            return json.loads(response.json()["message"]["content"])
+        url = os.getenv("LLM_BASE_URL", GEMINI_URL).rstrip("/")
+        key = os.getenv("LLM_API_KEY", "").strip()
+        if url != GEMINI_URL:
+            raise CompilationFailed("LLM_BASE_URL must be the Google Gemini OpenAI endpoint")
+        if not key:
+            raise CompilationFailed("Set LLM_API_KEY in the environment")
+        models = [m.strip() for m in os.getenv("LLM_MODELS", DEFAULT_MODELS).split(",") if m.strip()]
+        if not models:
+            raise CompilationFailed("LLM_MODELS is empty")
+        messages = [{"role": "system", "content": prompt}, {"role": "user", "content": text}]
+        failures = []
+        async with httpx.AsyncClient(transport=self.transport, timeout=None, trust_env=False) as client:
+            for model in models:
+                response = await client.post(
+                    url + "/chat/completions",
+                    headers={"Authorization": f"Bearer {key}"},
+                    json={"model": model, "messages": messages, "stream": False,
+                          "response_format": {"type": "json_object"}},
+                )
+                status = response.status_code
+                if status in (401, 403):
+                    raise CompilationFailed(f"Gemini HTTP {status}: check API key and permissions")
+                if status in (400, 404, 429) or status >= 500:
+                    failures.append(f"{model}: HTTP {status}")
+                    continue
+                response.raise_for_status()
+                try:
+                    content = response.json()["choices"][0]["message"]["content"]
+                    tree = json.loads(content)
+                    if valid(tree):
+                        return tree
+                except (ValueError, KeyError, IndexError, TypeError, RecursionError):
+                    pass
+                failures.append(f"{model}: invalid condition")
+        raise CompilationFailed(", ".join(failures))
+
 
 
 class Compiler:
     def __init__(self, model=None):
-        self.model = model or Ollama()
+        self.model = model or Gemini()
         self.cache = OrderedDict()
         self.timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "5"))
 

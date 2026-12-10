@@ -29,7 +29,7 @@ def dissect(text):
     outcomes, stops = list(OUTCOME.finditer(words)), list(STOP.finditer(words))
     if len(outcomes) != 1 or len(stops) != 1:
         # Outcome fragments can occur in separate clauses. Recover only explicit
-        # keywords, then let Qwen translate the condition from the original text.
+        # keywords, then let the model translate the condition from the original text.
         actions = re.findall(r"\b(approve|hold|decline) it\b", words)
         reasons = [reason for label, reason in REASONS.items() if label in words]
         freeze = "freeze the account" in words

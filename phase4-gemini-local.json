@@ -1,0 +1,358 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "passed": true,
+  "requests": [
+    {
+      "case": "practice",
+      "seq": 1,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.002598,
+      "decision": "ACK"
+    },
+    {
+      "case": "practice",
+      "seq": 2,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.002244,
+      "decision": "ACK"
+    },
+    {
+      "case": "practice",
+      "seq": 4,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.037393,
+      "decision": "ACK"
+    },
+    {
+      "case": "practice",
+      "seq": 3,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.00528,
+      "decision": "ACK"
+    },
+    {
+      "case": "practice",
+      "seq": 5,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003167,
+      "decision": "ACK"
+    },
+    {
+      "case": "practice",
+      "seq": 6,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003372,
+      "decision": "HOLD"
+    },
+    {
+      "case": "practice",
+      "seq": 7,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003097,
+      "decision": "ACK"
+    },
+    {
+      "case": "start",
+      "seq": 1,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003594,
+      "decision": "ACK"
+    },
+    {
+      "case": "gap-and-compile",
+      "seq": 3,
+      "ok": true,
+      "status": 200,
+      "seconds": 2.817854,
+      "decision": "ACK"
+    },
+    {
+      "case": "skipped-slot",
+      "seq": 2,
+      "ok": true,
+      "status": 409,
+      "seconds": 0.003201,
+      "decision": null
+    },
+    {
+      "case": "boundary",
+      "seq": 4,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003436,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "boundary",
+      "seq": 5,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003584,
+      "decision": "HOLD"
+    },
+    {
+      "case": "boundary",
+      "seq": 6,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003661,
+      "decision": "HOLD"
+    },
+    {
+      "case": "burst",
+      "seq": 36,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.090321,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 35,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.089167,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 34,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.088142,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 33,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.087162,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 32,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.086181,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 31,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.085225,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 30,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.084295,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 29,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.083121,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 28,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.082085,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 27,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.081136,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 26,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.07569,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 25,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.074794,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 24,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.073924,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 23,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.073014,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 22,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.072148,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 21,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.071332,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 20,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.070509,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 19,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.065517,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 18,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.064714,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 17,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.063755,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 16,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.067847,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 15,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.067262,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 14,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.066697,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 13,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.066098,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 12,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.065509,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 11,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.059316,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 10,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.053891,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 9,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.053312,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 8,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.052705,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "burst",
+      "seq": 7,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.04885,
+      "decision": "APPROVE"
+    },
+    {
+      "case": "end",
+      "seq": 37,
+      "ok": true,
+      "status": 200,
+      "seconds": 0.003272,
+      "decision": "ACK"
+    }
+  ]
+}

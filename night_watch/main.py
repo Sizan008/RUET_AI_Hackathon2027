@@ -6,10 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from .api_docs import DECIDE_REQUEST
-from .compiler import Compiler
 from .ordering import SessionStore
-from .processor import EventProcessor
-from .relay import ModelRelay
 from .validation import EventError, parse_event
 
 
@@ -18,15 +15,7 @@ def create_app() -> FastAPI:
     load_dotenv(project_root / ".env")
     app = FastAPI(title=os.getenv("APP_TITLE", "Night Watch"))
 
-    mode = os.getenv("MODEL_TRANSPORT", "local")
-    if mode == "relay":
-        relay = ModelRelay(os.getenv("MODEL_RELAY_TOKEN", ""))
-        app.add_api_websocket_route("/model-relay", relay.serve)
-        store = SessionStore(EventProcessor(Compiler(relay)))
-    elif mode == "local":
-        store = SessionStore()
-    else:
-        raise ValueError("MODEL_TRANSPORT must be local or relay")
+    store = SessionStore()
     app.state.sessions = store
 
     @app.get("/health")
