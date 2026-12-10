@@ -2,7 +2,11 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from .ordering import SessionStore
+from .validation import EventError, parse_event
 
 
 def create_app() -> FastAPI:
@@ -10,9 +14,21 @@ def create_app() -> FastAPI:
     load_dotenv(project_root / ".env")
     app = FastAPI(title=os.getenv("APP_TITLE", "Night Watch"))
 
+    store = SessionStore()
+    app.state.sessions = store
+
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.post("/decide")
+    async def decide(request: Request) -> JSONResponse:
+        try:
+            event = parse_event(await request.body())
+            status, body = await store.submit(event)
+        except EventError as exc:
+            status, body = exc.status, {"error": exc.code}
+        return JSONResponse(content=body, status_code=status)
 
     return app
 
